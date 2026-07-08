@@ -1,0 +1,2 @@
+# local secrets — never commit real VPN credentials / auth keys
+.env

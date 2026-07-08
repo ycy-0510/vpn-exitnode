@@ -1,0 +1,38 @@
+services:
+  forti-exit:
+    # Use the prebuilt multi-arch image from GitHub Actions instead of building
+    # locally by commenting out `build:` and uncommenting `image:`:
+    # image: ghcr.io/ycy-0510/vpn-exitnode:latest
+    build:
+      context: .
+      # Host network during build: on some hosts the default docker0 bridge
+      # has no egress (firewall), which breaks apk fetches at build time.
+      network: host
+    container_name: forti-exit
+    hostname: forti-exit
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    # pppd needs /dev/ppp (char major 108). The entrypoint creates the node,
+    # but Docker's device cgroup blocks I/O to it unless whitelisted here.
+    device_cgroup_rules:
+      - "c 108:* rwm"
+    sysctls:
+      - net.ipv4.ip_forward=1
+      - net.ipv6.conf.all.forwarding=1
+    env_file: .env
+    # Optional: publish the WireGuard port so Tailscale peers can connect
+    # directly (otherwise they may fall back to slower DERP relays).
+    # Pin the port by setting TS_TAILSCALED_ARGS=--port=41641 in .env.
+    # ports:
+    #   - "41641:41641/udp"
+    volumes:
+      - tailscale-state:/var/lib/tailscale
+      # To avoid putting credentials in env vars, mount your own
+      # openfortivpn config file instead:
+      # - ./openfortivpn.conf:/etc/openfortivpn/user.conf:ro
+
+volumes:
+  tailscale-state:

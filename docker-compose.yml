@@ -1,13 +1,14 @@
 services:
   forti-exit:
-    # Use the prebuilt multi-arch image from GitHub Actions instead of building
-    # locally by commenting out `build:` and uncommenting `image:`:
-    # image: ghcr.io/ycy-0510/vpn-exitnode:latest
-    build:
-      context: .
-      # Host network during build: on some hosts the default docker0 bridge
-      # has no egress (firewall), which breaks apk fetches at build time.
-      network: host
+    # Prebuilt multi-arch image from GitHub Actions (ghcr.io). Pull with
+    # `docker compose pull`; update with `docker compose pull && up -d`.
+    image: ghcr.io/ycy-0510/vpn-exitnode:latest
+    # To build locally instead, comment out `image:` above and uncomment:
+    # build:
+    #   context: .
+    #   # Host network during build: on some hosts the default docker0 bridge
+    #   # has no egress (firewall), which breaks apk fetches at build time.
+    #   network: host
     container_name: forti-exit
     hostname: forti-exit
     restart: unless-stopped
@@ -29,10 +30,7 @@ services:
     # ports:
     #   - "41641:41641/udp"
     volumes:
-      - tailscale-state:/var/lib/tailscale
+      - ./tailscale-state:/var/lib/tailscale
       # To avoid putting credentials in env vars, mount your own
       # openfortivpn config file instead:
       # - ./openfortivpn.conf:/etc/openfortivpn/user.conf:ro
-
-volumes:
-  tailscale-state:

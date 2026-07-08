@@ -90,12 +90,19 @@ DNS defaults (`TS_ACCEPT_DNS=1`, `VPN_SET_DNS=0`, `SPLIT_TUNNEL=1`) are already
 correct for a working exit node with "Use Tailscale DNS" — leave them unless
 you know you want otherwise. See the DNS and Split-tunnel sections.
 
-### 4. Build and start
+### 4. Start
+
+`docker-compose.yml` pulls the prebuilt multi-arch image from GHCR by default:
 
 ```sh
-docker compose up -d --build
+# the image is private by default — log in once (any account with read access):
+echo "$GHCR_TOKEN" | docker login ghcr.io -u <github-user> --password-stdin
+docker compose up -d          # pulls ghcr.io/ycy-0510/vpn-exitnode:latest
 docker compose logs -f
 ```
+
+To build locally instead, edit `docker-compose.yml` (comment `image:`,
+uncomment `build:`) and run `docker compose up -d --build`.
 
 Healthy startup shows openfortivpn `Tunnel is up and running`, then a
 `restarting tailscaled so it advertises the DNS-proxy service` line. If the
